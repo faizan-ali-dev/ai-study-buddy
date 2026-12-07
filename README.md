@@ -29,8 +29,14 @@ Upload notes (PDF or TXT), get an AI summary, key points, flashcards, MCQ quiz, 
 - Python 3.10+
 - Flask
 - SQLite (file database.db, 8 tables)
-- Groq API, model llama-3.3-70b-versatile, fallback llama-3.1-8b-instant
+- Groq API, primary model openai/gpt-oss-20b, fallback qwen/qwen3.8-27b
 - HTML, CSS, JavaScript, Tailwind CSS via CDN, Chart.js via CDN
+
+## Model Choice
+
+Primary model is openai/gpt-oss-20b. It was chosen for high load and low token cost. Groq lists it at $0.075 input and $0.30 output per 1M tokens, at about 1,000 tokens per second, with a free tier of 1,000 requests per day and 200,000 tokens per day. The fallback is qwen/qwen3.8-27b, which is much more expensive at $0.80 input and $4.00 output per 1M tokens and about 450 tokens per second, so it is only used if the primary model fails.
+
+The earlier plan used llama-3.3-70b-versatile at $0.59 input and $0.79 output per 1M tokens, about 394 tokens per second, with a free tier of only 1,000 requests per day and 100,000 tokens per day, and llama-3.1-8b-instant at $0.05 input and $0.08 output per 1M tokens, about 840 tokens per second, with a free tier of 14,400 requests per day and 500,000 tokens per day. A live test on 2026-12-08 showed both Llama models are no longer available on Groq, the 70B model returned model not found and the 8B model timed out, while gpt-oss-20b and qwen/qwen3.8-27b both worked. The app keeps token use low by truncating notes to 6,000 characters before sending them to Groq, using low temperature, and using small max token limits per task.
 
 ## How to get a free Groq API key
 

@@ -4,8 +4,8 @@ import re
 import requests
 
 GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions"
-PRIMARY_MODEL = "llama-3.3-70b-versatile"
-FALLBACK_MODEL = "llama-3.1-8b-instant"
+PRIMARY_MODEL = "openai/gpt-oss-20b"
+FALLBACK_MODEL = "qwen/qwen3.8-27b"
 
 
 class GroqNotConfigured(Exception):
@@ -17,7 +17,7 @@ def get_api_key():
     return key
 
 
-def groq_chat(messages, temperature=0.7, max_tokens=2000):
+def groq_chat(messages, temperature=0.4, max_tokens=2000):
     api_key = get_api_key()
     if not api_key:
         raise GroqNotConfigured("Groq API key is not set. Go to Settings and save your free Groq API key first.")
@@ -45,7 +45,7 @@ def groq_chat(messages, temperature=0.7, max_tokens=2000):
     raise Exception(last_error)
 
 
-def shorten(text, limit=8000):
+def shorten(text, limit=6000):
     if len(text) > limit:
         return text[:limit]
     return text
@@ -56,7 +56,7 @@ def generate_short_summary(text):
         {"role": "system", "content": "You are a helpful study assistant. Write clear and simple summaries for students."},
         {"role": "user", "content": "Write a short summary of the following notes in 5 to 7 lines. Use simple English.\n\n" + shorten(text)},
     ]
-    return groq_chat(messages, temperature=0.5, max_tokens=800)
+    return groq_chat(messages, temperature=0.5, max_tokens=1000)
 
 
 def generate_detailed_summary(text):
@@ -64,7 +64,7 @@ def generate_detailed_summary(text):
         {"role": "system", "content": "You are a helpful study assistant. Write detailed and well structured summaries for students."},
         {"role": "user", "content": "Write a detailed summary of the following notes with headings and bullet points. Cover all important ideas.\n\n" + shorten(text)},
     ]
-    return groq_chat(messages, temperature=0.5, max_tokens=2000)
+    return groq_chat(messages, temperature=0.5, max_tokens=2500)
 
 
 def extract_key_points(text):
@@ -72,7 +72,7 @@ def extract_key_points(text):
         {"role": "system", "content": "You are a helpful study assistant. Extract only the most important points."},
         {"role": "user", "content": "Extract 8 to 10 key points from the following notes. Return one point per line, starting with a hyphen.\n\n" + shorten(text)},
     ]
-    return groq_chat(messages, temperature=0.4, max_tokens=1000)
+    return groq_chat(messages, temperature=0.4, max_tokens=1200)
 
 
 def find_json_list(raw):
@@ -94,7 +94,7 @@ def generate_flashcards(text, count=8):
         {"role": "system", "content": "You are a helpful study assistant. Return only valid JSON, no extra text."},
         {"role": "user", "content": "Create " + str(count) + " flashcards from the following notes. Return only a JSON array like this: [{\"question\": \"...\", \"answer\": \"...\"}]. Keep answers short, one or two lines.\n\n" + shorten(text)},
     ]
-    raw = groq_chat(messages, temperature=0.5, max_tokens=2000)
+    raw = groq_chat(messages, temperature=0.5, max_tokens=2500)
     parsed = find_json_list(raw)
     cards = []
     if parsed:
@@ -119,7 +119,7 @@ def generate_mcq_quiz(text, difficulty="medium", count=5):
         {"role": "system", "content": "You are a helpful study assistant. Return only valid JSON, no extra text."},
         {"role": "user", "content": "Create " + str(count) + " multiple choice questions from the following notes. Difficulty: " + difficulty + ". Return only a JSON array like this: [{\"question\": \"...\", \"option_a\": \"...\", \"option_b\": \"...\", \"option_c\": \"...\", \"option_d\": \"...\", \"correct_option\": \"a\"}]. correct_option must be one of a, b, c, d.\n\n" + shorten(text)},
     ]
-    raw = groq_chat(messages, temperature=0.6, max_tokens=2500)
+    raw = groq_chat(messages, temperature=0.5, max_tokens=3000)
     parsed = find_json_list(raw)
     questions = []
     if parsed:
@@ -156,7 +156,7 @@ def ask_doubt(note_text, question):
         {"role": "system", "content": "You are a study tutor. Answer only from the notes given below. If the answer is not in the notes, say clearly that it is not in the notes. Keep the answer short and simple."},
         {"role": "user", "content": "Notes:\n" + shorten(note_text, 6000) + "\n\nQuestion: " + question},
     ]
-    return groq_chat(messages, temperature=0.4, max_tokens=1000)
+    return groq_chat(messages, temperature=0.4, max_tokens=1200)
 
 
 def translate_summary(text, language="Urdu"):
@@ -168,4 +168,4 @@ def translate_summary(text, language="Urdu"):
         {"role": "system", "content": "You are a translator. Keep the meaning and the structure of the text."},
         {"role": "user", "content": "Translate the following summary into " + target + ".\n\n" + shorten(text, 6000)},
     ]
-    return groq_chat(messages, temperature=0.4, max_tokens=2000)
+    return groq_chat(messages, temperature=0.4, max_tokens=2500)

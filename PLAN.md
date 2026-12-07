@@ -3,7 +3,7 @@
 Project: AI Study Buddy - Notes Summarizer and Quiz App
 Level: Beginner
 Language: Python
-AI: Groq API (NOT Gemini), model llama-3.3-70b-versatile, fallback llama-3.1-8b-instant
+AI: Groq API (NOT Gemini), primary model openai/gpt-oss-20b, fallback qwen/qwen3.8-27b
 Frontend: Flask + HTML + CSS + JavaScript + Tailwind CSS via CDN
 Backend: Flask
 Database: SQLite, file database.db
@@ -20,6 +20,10 @@ Student apne notes (PDF ya text) upload karega. AI un notes ka summary banayega,
 - fpdf2 - summary PDF export ke liye
 - Chart.js via CDN - dashboard chart ke liye
 - Tailwind CSS via CDN - professional frontend
+
+## Model Choice
+
+Primary model is openai/gpt-oss-20b, fallback is qwen/qwen3.8-27b. Groq lists gpt-oss-20b at $0.075 input and $0.30 output per 1M tokens, about 1,000 tokens per second, free tier 1,000 requests per day and 200,000 tokens per day. Qwen is $0.80 input and $4.00 output per 1M tokens, about 450 tokens per second, and is a preview model, so it is only a fallback. The earlier Llama models are no longer available on Groq, confirmed by a live test on 2026-12-08. Notes are truncated to 6,000 characters, temperature is low, and max tokens are small per task to keep cost low for high load.
 
 ## Pages / Screens
 1. Login / Signup Page
