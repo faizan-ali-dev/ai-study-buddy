@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Study Planner - AI Study Buddy{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-2">Study Planner</h1>
+<p class="text-slate-500 text-sm mb-6">Set your study goals and track them here.</p>
+<div class="bg-white rounded-2xl shadow p-6 mb-6">
+  <form method="POST" class="flex flex-wrap gap-3 items-end">
+    <div class="flex-1 min-w-[220px]">
+      <label class="form-label">New study goal</label>
+      <input type="text" name="goal_text" required class="form-input" placeholder="e.g. Finish Python Chapter 1 and revise flashcards">
+    </div>
+    <div>
+      <label class="form-label">Target date</label>
+      <input type="date" name="target_date" class="form-input">
+    </div>
+    <button class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-5 py-3 rounded-xl">Add Goal</button>
+  </form>
+</div>
+<div class="bg-white rounded-2xl shadow p-6">
+  {% if goals %}
+  <ul class="space-y-3">
+    {% for g in goals %}
+    <li class="flex flex-wrap items-center justify-between gap-3 border rounded-xl px-4 py-3">
+      <div>
+        <p class="font-semibold {% if g.is_completed %}line-through text-slate-400{% endif %}">{{ g.goal_text }}</p>
+        <p class="text-xs text-slate-500">{% if g.target_date %}Target: {{ g.target_date }}{% endif %} - {% if g.is_completed %}Completed{% else %}Pending{% endif %}</p>
+      </div>
+      <div class="flex gap-2">
+        <form method="POST" action="{{ url_for('toggle_goal', goal_id=g.id) }}"><button class="btn-secondary">{% if g.is_completed %}Mark Pending{% else %}Mark Done{% endif %}</button></form>
+        <form method="POST" action="{{ url_for('delete_goal', goal_id=g.id) }}"><button class="btn-danger">Delete</button></form>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="text-slate-500 text-sm">No goals yet. Add your first study goal above.</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Quiz - {{ note.title }}{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-1">Quiz: {{ note.title }}</h1>
+<p class="text-slate-500 text-sm mb-6"><a href="{{ url_for('note_detail', note_id=note.id) }}" class="text-indigo-600 font-semibold">Back to note</a></p>
+
+{% if submitted %}
+<div class="bg-white rounded-2xl shadow p-8 text-center mb-6">
+  <p class="text-4xl font-bold text-indigo-600">{{ score }}%</p>
+  <p class="font-semibold mt-2">You got {{ correct_count }} out of {{ total }} correct</p>
+  <p class="text-sm text-slate-500 mt-1">{% if score >= 80 %}Excellent work!{% elif score >= 50 %}Good job, keep revising.{% else %}Keep practising, review the summary again.{% endif %}</p>
+  <a href="{{ url_for('quiz_page', note_id=note.id) }}" class="inline-block mt-4 bg-indigo-600 text-white font-semibold px-5 py-3 rounded-xl">Try Again</a>
+  <a href="{{ url_for('dashboard') }}" class="inline-block mt-4 ml-2 btn-secondary">Dashboard</a>
+</div>
+<div class="space-y-4">
+  {% for r in results %}
+  <div class="bg-white rounded-2xl shadow p-5 border-l-4 {% if r.is_correct %}border-green-500{% else %}border-red-500{% endif %}">
+    <p class="font-semibold">{{ loop.index }}. {{ r.question.question }}</p>
+    <p class="text-sm mt-2">Your answer: <span class="font-semibold">{{ r.selected or 'No answer' }}</span> - {% if r.is_correct %}<span class="text-green-600 font-semibold">Correct</span>{% else %}<span class="text-red-600 font-semibold">Wrong</span>, correct answer is {{ r.question.correct_option }}{% endif %}</p>
+    <p class="text-sm text-slate-600 mt-1">A) {{ r.question.option_a }} | B) {{ r.question.option_b }} | C) {{ r.question.option_c }} | D) {{ r.question.option_d }}</p>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<form method="POST" class="space-y-5">
+  {% for q in questions %}
+  <div class="bg-white rounded-2xl shadow p-6">
+    <p class="font-semibold mb-4">{{ loop.index }}. {{ q.question }} <span class="text-xs text-slate-500">({{ q.difficulty }})</span></p>
+    <div class="space-y-2 text-sm">
+      <label class="quiz-option"><input type="radio" name="q_{{ q.id }}" value="a" required> A) {{ q.option_a }}</label>
+      <label class="quiz-option"><input type="radio" name="q_{{ q.id }}" value="b"> B) {{ q.option_b }}</label>
+      <label class="quiz-option"><input type="radio" name="q_{{ q.id }}" value="c"> C) {{ q.option_c }}</label>
+      <label class="quiz-option"><input type="radio" name="q_{{ q.id }}" value="d"> D) {{ q.option_d }}</label>
+    </div>
+  </div>
+  {% endfor %}
+  <button type="submit" class="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3 rounded-xl">Submit Quiz</button>
+</form>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}History - AI Study Buddy{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-2">History and Search</h1>
+<p class="text-slate-500 text-sm mb-6">Search your notes, review quiz attempts and past chats.</p>
+<form method="GET" class="flex gap-2 mb-6">
+  <input type="text" name="q" value="{{ q }}" class="form-input flex-1" placeholder="Search notes by title or text...">
+  <button class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-5 rounded-xl">Search</button>
+  {% if q %}<a href="{{ url_for('history') }}" class="btn-secondary">Clear</a>{% endif %}
+</form>
+<div class="grid md:grid-cols-2 gap-6">
+  <div class="bg-white rounded-2xl shadow p-6">
+    <h2 class="font-bold text-lg mb-4">Your Notes ({{ notes|length }})</h2>
+    {% if notes %}
+    <ul class="space-y-3">
+      {% for note in notes %}
+      <li class="border rounded-xl px-4 py-3"><a href="{{ url_for('note_detail', note_id=note.id) }}" class="font-semibold text-indigo-700">{{ note.title }}</a><p class="text-xs text-slate-500">{{ note.created_at }} {% if note.is_favourite %}- Favourite{% endif %}</p></li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="text-slate-500 text-sm">No notes found.</p>{% endif %}
+  </div>
+  <div class="space-y-6">
+    <div class="bg-white rounded-2xl shadow p-6">
+      <h2 class="font-bold text-lg mb-4">Recent Quiz Attempts</h2>
+      {% if attempts %}
+      <ul class="space-y-2 text-sm">
+        {% for a in attempts %}<li class="flex justify-between gap-2"><span class="line-clamp-1">{{ a.question }}</span><span class="{% if a.is_correct %}text-green-600{% else %}text-red-600{% endif %} font-semibold">{% if a.is_correct %}Correct{% else %}Wrong{% endif %}</span></li>{% endfor %}
+      </ul>
+      {% else %}<p class="text-slate-500 text-sm">No quiz attempts yet.</p>{% endif %}
+    </div>
+    <div class="bg-white rounded-2xl shadow p-6">
+      <h2 class="font-bold text-lg mb-4">Recent Chats</h2>
+      {% if chats %}
+      <ul class="space-y-3 text-sm">
+        {% for c in chats %}<li class="border rounded-xl p-3"><p class="font-semibold">{{ c.question }}</p><p class="text-slate-600 mt-1 line-clamp-2">{{ c.answer }}</p><p class="text-xs text-slate-400 mt-1">{{ c.title }}</p></li>{% endfor %}
+      </ul>
+      {% else %}<p class="text-slate-500 text-sm">No chats yet.</p>{% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

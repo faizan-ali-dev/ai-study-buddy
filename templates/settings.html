@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Settings - AI Study Buddy{% endblock %}
+{% block content %}
+<div class="max-w-2xl mx-auto bg-white rounded-2xl shadow p-8">
+  <h1 class="text-2xl font-bold">Settings</h1>
+  <p class="text-slate-500 text-sm mt-1 mb-6">Add your Groq API key here. The app saves it in the project .env file and uses it for all AI features.</p>
+  <div class="rounded-xl px-4 py-3 text-sm mb-6 {% if groq_ready %}bg-green-50 text-green-800 border border-green-200{% else %}bg-amber-50 text-amber-800 border border-amber-200{% endif %}">
+    {% if groq_ready %}Groq API key is set: {{ masked }}{% else %}No Groq API key is set yet. AI features will show a clear message until you add one.{% endif %}
+  </div>
+  <form method="POST" class="space-y-4">
+    <div>
+      <label class="form-label">Groq API Key</label>
+      <input type="password" name="groq_api_key" class="form-input" placeholder="gsk_...">
+    </div>
+    <button class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 rounded-xl">Save API Key</button>
+  </form>
+  <form method="POST" action="{{ url_for('test_groq') }}" class="mt-3">
+    <button class="w-full btn-secondary py-3">Test Groq Connection</button>
+  </form>
+  <div class="mt-6 bg-slate-50 rounded-xl p-4 text-sm text-slate-600 space-y-2">
+    <p class="font-semibold text-slate-800">How to get a free Groq key</p>
+    <p>1. Go to console.groq.com and create a free account.</p>
+    <p>2. Open API Keys and create a new key.</p>
+    <p>3. Copy the key starting with gsk_ and paste it above.</p>
+    <p>Model used: llama-3.3-70b-versatile, with fallback llama-3.1-8b-instant.</p>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - AI Study Buddy{% endblock %}
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+  <div>
+    <h1 class="text-2xl font-bold">Hello, {{ user_name }}</h1>
+    <p class="text-slate-500 text-sm">Your study progress at a glance.</p>
+  </div>
+  <a href="{{ url_for('upload') }}" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-5 py-3 rounded-xl">+ Upload new note</a>
+</div>
+
+{% if not groq_ready %}
+<div class="bg-amber-50 border border-amber-200 text-amber-800 rounded-xl px-4 py-3 mb-6 text-sm">
+  Groq API key is not set yet. AI features will not work until you add it.
+  <a href="{{ url_for('settings') }}" class="font-semibold underline">Go to Settings</a> and save your free key from console.groq.com.
+</div>
+{% endif %}
+
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+  <div class="stat-card"><p class="stat-label">Total Notes</p><p class="stat-value">{{ total_notes }}</p></div>
+  <div class="stat-card"><p class="stat-label">Flashcards</p><p class="stat-value">{{ total_flashcards }}</p></div>
+  <div class="stat-card"><p class="stat-label">Quiz Questions</p><p class="stat-value">{{ total_quizzes }}</p></div>
+  <div class="stat-card"><p class="stat-label">Avg Quiz Score</p><p class="stat-value">{{ avg_score }}%</p><p class="text-xs text-slate-500">{{ total_attempts }} answers attempted</p></div>
+</div>
+
+<div class="grid md:grid-cols-3 gap-6">
+  <div class="md:col-span-2 bg-white rounded-2xl shadow p-6">
+    <h2 class="font-bold text-lg mb-4">Recent Notes</h2>
+    {% if recent_notes %}
+    <div class="space-y-3">
+      {% for note in recent_notes %}
+      <a href="{{ url_for('note_detail', note_id=note.id) }}" class="block border rounded-xl px-4 py-3 hover:border-indigo-400 hover:bg-indigo-50">
+        <div class="flex justify-between items-center gap-2">
+          <span class="font-semibold">{{ note.title }}</span>
+          {% if note.is_favourite %}<span class="text-amber-500 text-sm">Favourite</span>{% endif %}
+        </div>
+        <p class="text-xs text-slate-500 mt-1">{{ note.created_at }} {% if note.file_name %}- {{ note.file_name }}{% endif %}</p>
+        <p class="text-sm text-slate-600 mt-1 line-clamp-2">{{ note.content[:160] }}</p>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-slate-500 text-sm">No notes yet. Upload your first note to get started.</p>
+    <a href="{{ url_for('upload') }}" class="inline-block mt-3 text-indigo-600 font-semibold text-sm">Upload a note</a>
+    {% endif %}
+  </div>
+
+  <div class="space-y-6">
+    <div class="bg-white rounded-2xl shadow p-6">
+      <h2 class="font-bold text-lg mb-3">Study Goals</h2>
+      <div class="w-full bg-slate-200 rounded-full h-3"><div class="bg-indigo-600 h-3 rounded-full" style="width: {% if goals_total %}{{ (goals_done * 100 // goals_total) }}{% else %}0{% endif %}%"></div></div>
+      <p class="text-sm text-slate-500 mt-2">{{ goals_done }} of {{ goals_total }} goals completed</p>
+      <a href="{{ url_for('planner') }}" class="inline-block mt-3 text-indigo-600 font-semibold text-sm">Open Planner</a>
+    </div>
+    <div class="bg-white rounded-2xl shadow p-6">
+      <h2 class="font-bold text-lg mb-3">Score Chart</h2>
+      <canvas id="scoreChart" height="160"></canvas>
+      <p class="text-xs text-slate-500 mt-2">Average score across all quiz attempts.</p>
+    </div>
+    <div class="bg-white rounded-2xl shadow p-6">
+      <h2 class="font-bold text-lg mb-3">Recent Quiz Answers</h2>
+      {% if recent_attempts %}
+      <ul class="space-y-2 text-sm">
+        {% for a in recent_attempts %}
+        <li class="flex justify-between gap-2"><span class="line-clamp-1">{{ a.question }}</span><span class="{% if a.is_correct %}text-green-600{% else %}text-red-600{% endif %} font-semibold">{% if a.is_correct %}Correct{% else %}Wrong{% endif %}</span></li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="text-slate-500 text-sm">No quiz attempts yet.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const ctx = document.getElementById('scoreChart');
+if (ctx) {
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['Avg Score', 'Notes', 'Flashcards', 'Quiz Qs'],
+      datasets: [{ label: 'Count / Score', data: [{{ avg_score }}, {{ total_notes }}, {{ total_flashcards }}, {{ total_quizzes }}], backgroundColor: '#4f46e5' }]
+    },
+    options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+  });
+}
+</script>
+{% endblock %}

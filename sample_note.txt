@@ -1,0 +1,21 @@
+Python Programming - Introduction
+
+Python is a high level programming language. It is easy to read and easy to learn. Python is used for web development, data science, automation, and artificial intelligence.
+
+Variables in Python
+A variable stores a value. In Python you do not need to declare the type. For example, x = 10 stores the number 10. name = "Faizan" stores text. Python decides the type from the value.
+
+Data Types
+The main data types are int, float, str, bool, list, tuple, dict, and set. An int is a whole number like 5. A float is a decimal number like 3.14. A str is text like "hello". A bool is True or False. A list is an ordered collection like [1, 2, 3]. A dict stores key and value pairs like {"name": "Faizan"}.
+
+Loops in Python
+A for loop repeats code for each item. For example, for i in range(5): prints numbers 0 to 4. A while loop repeats while a condition is true. Loops help us avoid writing the same code again and again.
+
+Functions in Python
+A function is a block of code that does one job. You define it with def. For example, def add(a, b): return a + b. Functions make code reusable and easy to test. You can call a function many times with different inputs.
+
+Object Oriented Programming
+Python supports classes and objects. A class is a blueprint. An object is a real thing made from that class. Classes have attributes and methods. Inheritance lets one class use the code of another class.
+
+Why Python is Popular
+Python has simple syntax, a large standard library, and a huge community. Many libraries like Flask, Django, Pandas, and NumPy make Python useful for almost every kind of project.

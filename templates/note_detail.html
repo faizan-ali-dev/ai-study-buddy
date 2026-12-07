@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}{{ note.title }} - AI Study Buddy{% endblock %}
+{% block content %}
+<div class="flex flex-wrap justify-between items-start gap-3 mb-6">
+  <div>
+    <h1 class="text-2xl font-bold">{{ note.title }}</h1>
+    <p class="text-slate-500 text-sm mt-1">{{ note.created_at }} {% if note.file_name %}- {{ note.file_name }}{% endif %} {% if note.is_favourite %}- Favourite{% endif %}</p>
+  </div>
+  <div class="flex flex-wrap gap-2">
+    <form method="POST" action="{{ url_for('toggle_favourite', note_id=note.id) }}"><button class="btn-secondary">{% if note.is_favourite %}Remove Favourite{% else %}Add to Favourites{% endif %}</button></form>
+    <a href="{{ url_for('export_pdf', note_id=note.id) }}" class="btn-secondary">Export Summary PDF</a>
+    <form method="POST" action="{{ url_for('delete_note', note_id=note.id) }}" onsubmit="return confirm('Delete this note?')"><button class="btn-danger">Delete Note</button></form>
+  </div>
+</div>
+
+<div class="bg-white rounded-2xl shadow p-6 mb-6">
+  <h2 class="font-bold text-lg mb-3">Generate AI Content</h2>
+  {% if not groq_ready %}
+  <p class="text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mb-3">Groq API key is not set. <a href="{{ url_for('settings') }}" class="underline font-semibold">Add your key in Settings</a> first.</p>
+  {% endif %}
+  <form method="POST" action="{{ url_for('generate_content', note_id=note.id) }}" class="flex flex-wrap gap-3 items-end">
+    <div>
+      <label class="form-label">Quiz difficulty</label>
+      <select name="difficulty" class="form-input">
+        <option value="easy">Easy</option>
+        <option value="medium" selected>Medium</option>
+        <option value="hard">Hard</option>
+      </select>
+    </div>
+    <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-5 py-3 rounded-xl">Generate Summary, Flashcards and Quiz</button>
+    {% if questions %}<a href="{{ url_for('quiz_page', note_id=note.id) }}" class="bg-green-600 hover:bg-green-700 text-white font-semibold px-5 py-3 rounded-xl">Take Quiz ({{ questions|length }} questions)</a>{% endif %}
+  </form>
+</div>
+
+{% if summary %}
+<div class="grid md:grid-cols-2 gap-6 mb-6">
+  <div class="bg-white rounded-2xl shadow p-6">
+    <h2 class="font-bold text-lg mb-3">Short Summary</h2>
+    <p class="text-slate-700 whitespace-pre-line text-sm leading-relaxed">{{ summary.short_summary }}</p>
+    <form method="POST" action="{{ url_for('translate_note', note_id=note.id) }}" class="mt-4 flex gap-2">
+      <select name="language" class="form-input w-auto"><option value="Urdu">Translate to Roman Urdu</option><option value="English">Translate to English</option></select>
+      <button class="btn-secondary">Translate</button>
+    </form>
+    {% if translated %}<div class="mt-4 bg-indigo-50 rounded-xl p-4 text-sm whitespace-pre-line">{{ translated }}</div>{% endif %}
+  </div>
+  <div class="bg-white rounded-2xl shadow p-6">
+    <h2 class="font-bold text-lg mb-3">Key Points</h2>
+    <p class="text-slate-700 whitespace-pre-line text-sm leading-relaxed">{{ summary.key_points }}</p>
+  </div>
+</div>
+<div class="bg-white rounded-2xl shadow p-6 mb-6">
+  <h2 class="font-bold text-lg mb-3">Detailed Summary</h2>
+  <p class="text-slate-700 whitespace-pre-line text-sm leading-relaxed">{{ summary.detailed_summary }}</p>
+</div>
+{% else %}
+<div class="bg-white rounded-2xl shadow p-6 mb-6 text-sm text-slate-500">No AI content yet. Click Generate above to create the summary, key points, flashcards and quiz.</div>
+{% endif %}
+
+{% if cards %}
+<div class="bg-white rounded-2xl shadow p-6 mb-6">
+  <h2 class="font-bold text-lg mb-4">Flashcards ({{ cards|length }}) - Click a card to flip it</h2>
+  <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+    {% for card in cards %}
+    <div class="flashcard" onclick="this.classList.toggle('flipped')">
+      <div class="flashcard-inner">
+        <div class="flashcard-front"><p class="text-xs text-indigo-600 font-semibold mb-2">QUESTION</p><p class="font-semibold text-sm">{{ card.question }}</p><p class="text-xs text-slate-400 mt-3">Click to see answer</p></div>
+        <div class="flashcard-back"><p class="text-xs text-white/80 font-semibold mb-2">ANSWER</p><p class="text-sm">{{ card.answer }}</p></div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+{% if questions %}
+<div class="bg-white rounded-2xl shadow p-6 mb-6">
+  <h2 class="font-bold text-lg mb-3">Quiz Preview ({{ questions|length }} questions)</h2>
+  <ul class="space-y-2 text-sm">
+    {% for q in questions %}<li class="border rounded-lg px-3 py-2"><span class="font-semibold">{{ loop.index }}. {{ q.question }}</span> <span class="text-slate-500">({{ q.difficulty }})</span></li>{% endfor %}
+  </ul>
+  <a href="{{ url_for('quiz_page', note_id=note.id) }}" class="inline-block mt-4 bg-green-600 hover:bg-green-700 text-white font-semibold px-5 py-3 rounded-xl">Start Quiz</a>
+</div>
+{% endif %}
+
+<div class="bg-white rounded-2xl shadow p-6 mb-6">
+  <h2 class="font-bold text-lg mb-3">Ask a Doubt - Chat with your notes</h2>
+  <p class="text-sm text-slate-500 mb-3">The AI answers only from this note. If the answer is not in the note, it will say so.</p>
+  <div id="chat-box" class="space-y-3 mb-4 max-h-80 overflow-y-auto">
+    {% for c in chats %}
+    <div class="bg-slate-100 rounded-xl p-3 text-sm"><p class="font-semibold">You: {{ c.question }}</p><p class="mt-1 text-slate-700">AI: {{ c.answer }}</p></div>
+    {% endfor %}
+  </div>
+  <div class="flex gap-2">
+    <input id="chat-input" type="text" class="form-input flex-1" placeholder="Ask a question about this note..." onkeydown="if(event.key==='Enter'){sendChat({{ note.id }})}">
+    <button onclick="sendChat({{ note.id }})" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-5 rounded-xl">Ask</button>
+  </div>
+  <p id="chat-status" class="text-sm text-slate-500 mt-2"></p>
+</div>
+
+<div class="bg-white rounded-2xl shadow p-6">
+  <h2 class="font-bold text-lg mb-3">Original Note Text</h2>
+  <p class="text-sm text-slate-600 whitespace-pre-line leading-relaxed max-h-64 overflow-y-auto">{{ note.content }}</p>
+</div>
+{% endblock %}

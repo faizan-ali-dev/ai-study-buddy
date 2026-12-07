@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}AI Study Buddy{% endblock %}</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen">
+{% if session.get('user_id') %}
+<header class="bg-white shadow sticky top-0 z-40">
+  <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+    <a href="{{ url_for('dashboard') }}" class="flex items-center gap-2">
+      <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg">A</span>
+      <span class="font-bold text-xl text-indigo-700">AI Study Buddy</span>
+    </a>
+    <nav class="flex flex-wrap gap-1 text-sm font-medium">
+      <a class="nav-link" href="{{ url_for('dashboard') }}">Dashboard</a>
+      <a class="nav-link" href="{{ url_for('upload') }}">Upload Notes</a>
+      <a class="nav-link" href="{{ url_for('flashcards_page') }}">Flashcards</a>
+      <a class="nav-link" href="{{ url_for('planner') }}">Planner</a>
+      <a class="nav-link" href="{{ url_for('history') }}">History</a>
+      <a class="nav-link" href="{{ url_for('settings') }}">Settings</a>
+      <a class="nav-link text-red-600" href="{{ url_for('logout') }}">Logout ({{ session.get('user_name', '') }})</a>
+    </nav>
+  </div>
+</header>
+{% endif %}
+<main class="max-w-7xl mx-auto px-4 py-6">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+      <div class="flash flash-{{ category }} mb-4 px-4 py-3 rounded-lg text-sm">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="text-center text-xs text-slate-500 pb-6">AI Study Buddy - Semester Project - Python Flask + Groq AI</footer>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

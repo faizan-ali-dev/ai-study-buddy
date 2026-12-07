@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Upload Notes - AI Study Buddy{% endblock %}
+{% block content %}
+<div class="max-w-3xl mx-auto bg-white rounded-2xl shadow p-8">
+  <h1 class="text-2xl font-bold">Upload Notes</h1>
+  <p class="text-slate-500 text-sm mt-1 mb-6">Upload a PDF or TXT file, or paste your notes directly. Then generate AI summary, flashcards and quiz from the note page.</p>
+  <form method="POST" enctype="multipart/form-data" class="space-y-5">
+    <div>
+      <label class="form-label">Note title (optional)</label>
+      <input type="text" name="title" class="form-input" placeholder="e.g. Python Programming - Chapter 1">
+    </div>
+    <div>
+      <label class="form-label">Upload file (PDF or TXT, max 16 MB)</label>
+      <input type="file" name="file" accept=".pdf,.txt,.md" class="form-input">
+      <p class="text-xs text-slate-500 mt-1">A sample file is included in the project: sample_note.txt</p>
+    </div>
+    <div class="text-center text-slate-400 text-sm">- OR -</div>
+    <div>
+      <label class="form-label">Paste your notes here</label>
+      <textarea name="pasted_text" rows="10" class="form-input" placeholder="Paste your study notes here..."></textarea>
+    </div>
+    <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 rounded-xl">Upload Note</button>
+  </form>
+</div>
+{% endblock %}
